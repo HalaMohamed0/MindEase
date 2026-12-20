@@ -167,7 +167,7 @@ MindEase/
 
 ```bash
 # 1. Get the code
-git clone https://github.com/<HalaMohamed0>/MindEase.git
+git clone https://github.com/HalaMohamed0/MindEase.git
 cd MindEase
 
 # 2. (Recommended) create and activate a virtual environment
@@ -289,7 +289,7 @@ Tests use a temporary data folder and never touch real recordings. Browser behav
 
 ## Team
 
-Built by **Menna Yasser**, **Nour Ahmed**, **Yasmine Mohamed** and **Hala Mohameds**.
+Built by **Menna Yasser**, **Nour Ahmed**, **Yasmine Mohamed** and **Hala Mohamed**.
 
 Thank you to our course instructor for the time and discussion during the project presentation.
 
