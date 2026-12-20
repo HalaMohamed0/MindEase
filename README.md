@@ -223,8 +223,8 @@ Microphone access needs permission and a secure context; `localhost` is supporte
 - **File:** `data/StressLevelDataset.csv`, 1,100 rows, 20 input factors, target `stress_level` (0 = Low, 1 = Moderate, 2 = High).
 - **Quality checks** (see `data/mindease_data_quality_report.csv`): no missing values, no duplicate rows, roughly balanced classes (Low 373, Moderate 358, High 369).
 - **Factors** (value range in the data): anxiety level (0–21), self-esteem (0–30), mental health history (0–1), depression (0–27), headache (0–5), blood pressure (1–3), sleep quality (0–5), breathing problem (0–5), noise level (0–5), living conditions (0–5), safety (0–5), basic needs (0–5), academic performance (0–5), study load (0–5), teacher-student relationship (0–5), future career concerns (0–5), social support (0–3), peer pressure (0–5), extracurricular activities (0–5), bullying (0–5).
-- **Source:** Kaggle. The original dataset URL and license information are currently unavailable.
-- The dataset is used for educational purposes only.
+- **Source:** [Student Stress Factors: A Comprehensive Analysis](https://www.kaggle.com/datasets/rxnach/student-stress-factors-a-comprehensive-analysis) on Kaggle (uploaded by `rxnach`). License: see the Kaggle page.
+- The dataset is used here for educational purposes only.
 
 ## Method
 
