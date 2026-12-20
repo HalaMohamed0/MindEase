@@ -95,7 +95,7 @@ The course presentation is included in [`docs/MindEase_Presentation.pptx`](docs/
 - **Machine learning:** scikit-learn (Random Forest, pipeline with median imputation), pandas, NumPy, joblib
 - **Signal processing and plots:** SciPy (WAV reading, STFT), Matplotlib
 - **Front end:** HTML, CSS, vanilla JavaScript (MediaRecorder, Web Audio API, Web Speech API)
-- **Testing:** pytest, plus a headless-browser end-to-end check
+- **Testing:** pytest (21 automated tests)
 - **Analysis:** Jupyter notebook (EDA, correlations, baseline model)
 
 ## Architecture
