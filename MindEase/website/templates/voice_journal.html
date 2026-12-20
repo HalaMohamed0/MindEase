@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="A private space to record and revisit voice notes.">
+  <title>MindEase | Voice Mood Journal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="{{ url_for('index') }}"><span class="brand-mark">m</span><span>mind<span class="brand-light">ease</span></span></a>
+  <nav class="top-navigation"><a href="{{ url_for('index') }}">Stress check-in</a></nav>
+  <span class="top-note"><i></i> Your space to speak freely</span>
+</header>
+<main class="container voice-page">
+  <section class="voice-hero">
+    <p class="eyebrow">VOICE MOOD JOURNAL</p>
+    <h1>Some days are easier<br><span>when you let them out.</span></h1>
+    <p class="hero-description">Talk about your day in your own words. No fixed questions, no perfect answers. Record a voice note, keep it, and come back to it whenever you want.</p>
+  </section>
+
+  {% if message %}<div class="voice-alert {{ message_type }}">{{ message }}</div>{% endif %}
+
+  <section class="voice-recorder">
+    <div class="section-heading">
+      <div><p class="eyebrow">A MOMENT FOR YOURSELF</p><h2>Record a voice note</h2><p>Share whatever is on your mind, at your own pace.</p></div>
+      <span class="voice-symbol">♫</span>
+    </div>
+    <label class="voice-field-label" for="voice-title">Give this note a title (optional)</label>
+    <input id="voice-title" class="voice-title-input" type="text" maxlength="80" placeholder="e.g. A long day, A little win...">
+    <label class="voice-field-label" for="speech-language">Spoken language</label>
+    <select id="speech-language" class="voice-title-input voice-language-select">
+      <option value="en-US">English</option>
+      <option value="ar-EG">العربية</option>
+    </select>
+    <div class="record-controls">
+      <button type="button" class="record-button" id="record-start">● Start recording</button>
+      <button type="button" class="stop-button" id="record-stop" disabled>■ Stop</button>
+      <span id="record-status" class="record-status" aria-live="polite">Ready when you are</span>
+    </div>
+    <audio id="recording-preview" controls hidden></audio>
+    <div class="voice-divider"><span>OR</span></div>
+    <label class="upload-audio" for="audio-picker"><span>↑</span><b>Choose an existing audio file</b><small>Common browser audio formats are supported. It will be converted to WAV for analysis.</small></label>
+    <input id="audio-picker" type="file" accept="audio/*" hidden>
+    <form id="voice-upload-form" method="POST" enctype="multipart/form-data">
+      <label class="voice-field-label" for="voice-transcript">Your words</label>
+      <textarea id="voice-transcript" name="transcript" class="voice-transcript" rows="5" placeholder="Your speech will appear here while you talk. You can also type or edit your words here..."></textarea>
+      <small class="transcript-hint">Speech transcription works in supported browsers. If it is unavailable, you can type what you said here.</small>
+      <input type="hidden" name="title" id="submitted-title">
+      <input type="file" name="audio_file" id="converted-audio" accept=".wav,audio/wav" hidden required>
+      <p id="file-status" class="file-status" aria-live="polite">Record a note or choose an audio file to continue.</p>
+      <button type="submit" class="submit-button voice-save-button" id="save-voice" disabled>Save my voice note <span>→</span></button>
+    </form>
+    <p class="privacy-note">Your recording is saved locally on the computer running MindEase and is only listed in this browser. Automatic speech transcription uses your browser's speech service and may require an internet connection. The written transcript is reviewed using simple keyword rules, not a machine-learning model. Results are general reflections, not a mental-health diagnosis. Maximum duration: 3 minutes per note.</p>
+  </section>
+
+  <section class="voice-history">
+    <div class="section-heading"><div><p class="eyebrow">YOUR SAVED MOMENTS</p><h2>Voice journal history</h2><p>Listen to your notes and revisit the reflections and suggestions.</p></div><span class="count-pill">{{ entries|length }} saved</span></div>
+    {% if entries %}
+      {% for entry in entries %}
+      <article class="voice-entry">
+        <div class="voice-entry-heading"><div><h3>{{ entry.title }}</h3><p>{{ entry.created_at[:10] }} · {{ entry.duration }} seconds · {{ entry.sample_rate }} Hz</p></div><span class="entry-music">♫</span></div>
+        <audio controls preload="none" src="{{ url_for('voice_audio', entry_id=entry.id) }}"></audio>
+        {% if entry.has_plots %}
+        <div class="audio-visual-grid">
+          <figure><img loading="lazy" src="{{ url_for('voice_plot', entry_id=entry.id, kind='waveform') }}" alt="Waveform of the recording: amplitude over time"><figcaption>Waveform: how loud the recording is over time</figcaption></figure>
+          <figure><img loading="lazy" src="{{ url_for('voice_plot', entry_id=entry.id, kind='spectrogram') }}" alt="STFT spectrogram of the recording: frequency content over time"><figcaption>STFT spectrogram: which frequencies are present over time</figcaption></figure>
+        </div>
+        {% endif %}
+        {% if entry.transcript %}
+          <div class="journal-analysis">
+            <h4>What you shared</h4>
+            <p class="journal-transcript">{{ entry.transcript }}</p>
+            <h4>Reflection</h4>
+            <p>{{ entry.analysis.summary }}</p>
+            {% if entry.analysis.themes %}<div class="theme-tags">{% for theme in entry.analysis.themes %}<span>{{ theme }}</span>{% endfor %}</div>{% endif %}
+            <h4>Suggestions</h4>
+            <ul>{% for suggestion in entry.analysis.suggestions %}<li>{{ suggestion }}</li>{% endfor %}</ul>
+            <p class="analysis-disclaimer">These are general suggestions based on words in your transcript, not a diagnosis.</p>
+          </div>
+        {% else %}
+          <p class="transcript-hint">No transcript was added to this recording.</p>
+        {% endif %}
+      </article>
+      {% endfor %}
+    {% else %}
+      <div class="empty-voice"><span>♫</span><h3>Your journal starts here</h3><p>Your saved recordings, written reflections, and suggestions will appear here.</p></div>
+    {% endif %}
+  </section>
+  <a class="back-link" href="{{ url_for('index') }}">← Back to MindEase check-in</a>
+</main>
+<footer><b>MINDEASE</b><span>Stress Analysis &amp; Wellness Assistant</span></footer>
+<script src="{{ url_for('static', filename='voice_journal.js') }}"></script>
+</body>
+</html>

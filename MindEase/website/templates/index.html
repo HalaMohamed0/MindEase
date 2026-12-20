@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="MindEase stress awareness and wellness suggestions.">
+  <title>MindEase | Your wellbeing check-in</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="{{ url_for('index') }}"><span class="brand-mark">m</span><span>mind<span class="brand-light">ease</span></span></a>
+  <nav class="top-navigation"><a href="{{ url_for('voice_journal') }}">Voice Mood Journal ↗</a></nav><span class="top-note"><i></i> A gentle space to check in with yourself</span>
+</header>
+
+<main class="container">
+  <section class="hero">
+    <div>
+      <p class="eyebrow">YOUR WELLBEING, ONE STEP AT A TIME</p>
+      <h1>Understand your stress.<br><span>Find your next small step.</span></h1>
+      <p class="hero-description">Answer using words that feel closest to your experience. MindEase will estimate a stress category and suggest practical wellbeing steps based on your answers.</p>
+      <div class="hero-tags"><span>✦ No numeric scales</span><span>✦ Personal suggestions</span><span>✦ Private check-in</span></div>
+    </div>
+    <div class="hero-art" aria-hidden="true"><div class="sun"></div><div class="orb orb-one"></div><div class="orb orb-two"></div><div class="art-leaf"></div><div class="art-note">Pause.<br><b>You matter.</b></div></div>
+  </section>
+
+  {% if not model_ready %}
+    <div class="alert error"><b>Model not ready.</b> {{ model_error }}</div>
+  {% endif %}
+  {% if error and model_ready %}
+    <div class="alert error">{{ error }}</div>
+  {% endif %}
+
+  {% if model_ready %}
+  <section class="assessment">
+    <div class="section-heading">
+      <div><p class="eyebrow">A FEW QUESTIONS</p><h2>How have things been lately?</h2><p>Choose the closest description. There are no right or wrong answers.</p></div>
+      <span class="count-pill">{{ questions|length }} questions</span>
+    </div>
+    <form method="POST" id="assessment-form">
+      <div class="question-grid">
+      {% for q in questions %}
+        <label class="question-card">
+          <span class="question-number">{{ "%02d"|format(loop.index) }}</span>
+          <strong>{{ q.title }}</strong>
+          <small>{{ q.hint }}</small>
+          <select name="{{ q.name }}" required>
+            <option value="" disabled {% if not selected_labels.get(q.name) %}selected{% endif %}>Choose an answer</option>
+            {% for label, value in q.choices %}
+              <option value="{{ value }}" {% if selected_labels.get(q.name) == label %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+          </select>
+        </label>
+      {% endfor %}
+      </div>
+      <button class="submit-button" type="submit">Show my results <span>→</span></button>
+    </form>
+    <p class="privacy-note">Your {{ questions|length }} answers are used by the MindEase stress-estimation model. This is an educational wellbeing estimate, not a clinical diagnosis.</p>
+  </section>
+  {% endif %}
+
+  {% if prediction %}
+  <section class="results" id="results">
+    <div class="result-header">
+      <div><p class="eyebrow">YOUR MINDEASE CHECK-IN</p><h2>Your estimated stress level</h2></div>
+      <span class="result-icon">✦</span>
+    </div>
+    <div class="result-summary">
+      <div class="level-mark {{ prediction[1] }}">{% if prediction[1] == 'low' %}☀{% elif prediction[1] == 'moderate' %}☁{% else %}♡{% endif %}</div>
+      <div><span class="micro-label">PREDICTED CATEGORY</span><h3 class="{{ prediction[1] }}">{{ prediction[0] }}</h3><p>{{ prediction[2] }}</p></div>
+    </div>
+
+    {% if probabilities %}
+    <div class="probabilities">
+      <h3>Model prediction scores</h3>
+      {% for item in probabilities %}
+      <div class="prob-row">
+        <div>
+          <span>{{ item.label }}</span>
+          <b>{{ item.value }}%</b>
+        </div>
+        <div class="track">
+          <span data-width="{{ item.value }}"></span>
+        </div>
+      </div>
+      {% endfor %}
+      <small>These are model scores, not clinically validated probabilities.</small>
+    </div>
+    {% endif %}
+
+    <div class="recommendation-heading"><p class="eyebrow">SMALL STEPS THAT MAY HELP</p><h2>Suggestions based on your answers</h2><p>These suggestions address the areas your answers may indicate. Pick one step to start with.</p></div>
+    <div class="recommendation-grid">
+      {% for rec in recommendations %}
+      <article class="recommendation-card">
+        <div class="rec-icon">{% if rec.key == 'sleep' %}☾{% elif rec.key in ['anxiety','mood'] %}♡{% elif rec.key in ['studyload','academic','career'] %}✎{% elif rec.key in ['social','support','bullying'] %}☘{% else %}✦{% endif %}</div>
+        <h3>{{ rec.title }}</h3><p>{{ rec.body }}</p>
+        <div class="try-this"><b>Try this:</b> {{ rec.action }}</div>
+      </article>
+      {% endfor %}
+    </div>
+    <div class="support-note"><b>A reminder</b><p>MindEase is an educational wellbeing tool, not a medical or mental-health diagnosis. If stress or low mood persists, affects daily life, or feels difficult to manage, consider speaking with a qualified professional or someone you trust. If you are in immediate danger or have severe symptoms, seek urgent local help.</p></div>
+    <a class="back-link" href="{{ url_for('index') }}">← Review my answers</a>
+  </section>
+  {% endif %}
+  <div class="closing"><span>✿</span><p>You don't have to fix everything today. One small step is enough.</p></div>
+</main>
+<footer><b>MINDEASE</b><span>Stress Analysis &amp; Wellness Assistant</span></footer>
+<script>
+  document.querySelectorAll('.track span[data-width]').forEach((bar) => {
+    const width = Number(bar.dataset.width);
+    if (Number.isFinite(width)) {
+      bar.style.width = `${Math.min(100, Math.max(0, width))}%`;
+    }
+  });
+</script>
+<script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>

@@ -1,0 +1,7 @@
+Flask>=3.0,<4.0
+pandas>=2.0
+numpy>=1.24
+scipy>=1.10
+matplotlib>=3.7
+scikit-learn>=1.8,<1.9   # the saved model was created with 1.8.0
+joblib>=1.3

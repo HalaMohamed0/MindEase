@@ -1,0 +1,26 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+env/
+.pytest_cache/
+.ipynb_checkpoints/
+
+# Secrets / local config
+.env
+*.env
+
+# Private voice journal data (recordings, transcripts, plots). NEVER commit these.
+instance/
+voice_entries/
+website/instance/
+website/static/voice_entries/
+*.wav
+*.webm
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
